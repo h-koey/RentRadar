@@ -10,6 +10,10 @@ urlpatterns = [
 
     # Apartment pages
     path("apartments/", apartment_views.apartment_list, name="apartment_list"),
+    path("apartments/new/", apartment_views.apartment_create, name="apartment_create"),
+    path("apartments/<int:apartment_id>/rooms/add/", apartment_views.apartment_add_rooms, name="apartment_add_rooms"),
+    path("apartments/<int:apartment_id>/delete/", apartment_views.apartment_delete, name="apartment_delete"),
+    path("rooms/<int:room_id>/availability/", apartment_views.room_availability, name="room_availability"),
     path("apartments/<int:apartment_id>/", apartment_views.apartment_detail, name="apartment_detail"),
     path("apartments/<int:apartment_id>/rate/", apartment_views.apartment_rating, name="apartment_rating"),
     path("api/apartments/", apartment_views.apartment_list_api, name="apartment_list_api"),

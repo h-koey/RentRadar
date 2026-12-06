@@ -1,15 +1,20 @@
 from datetime import timedelta
 
-from django.db.models import Prefetch
-from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
-from django.utils import timezone
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.db.models import Prefetch
+from django.http import HttpResponseBadRequest, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.models import UserPreferences
 from .ai_ratings import RatingServiceError, rate_apartment_fit
-from .models import Apartment, RoomPriceHistory
+from .forms import AdditionalRoomFormSet, ApartmentForm, RoomFormSet
+from .models import Apartment, Room, RoomPriceHistory
+from .services import add_apartment, add_room
 
 
 def home(request):
@@ -19,6 +24,84 @@ def home(request):
 def apartment_list(request):
     apartments = Apartment.objects.prefetch_related("rooms").all()
     return render(request, "apartments/apartment_list.html", {"apartments": apartments})
+
+
+@login_required
+def apartment_create(request):
+    instance = Apartment()
+    if request.method == "POST":
+        apartment_form = ApartmentForm(request.POST, instance=instance)
+        room_formset = RoomFormSet(request.POST, instance=instance)
+        apartment_is_valid = apartment_form.is_valid()
+        rooms_are_valid = room_formset.is_valid()
+        if apartment_is_valid and rooms_are_valid:
+            apartment_data = apartment_form.cleaned_data
+            room_data = [
+                {key: value for key, value in room.items() if key != "apartment"}
+                for room in room_formset.cleaned_data
+                if room
+            ]
+            with transaction.atomic():
+                apartment = add_apartment(
+                    **apartment_data,
+                    owner=request.user,
+                    first_room=room_data[0],
+                )
+                for room in room_data[1:]:
+                    add_room(apartment, **room)
+            messages.success(request, "Your apartment listing has been created.")
+            return redirect("apartment_detail", apartment_id=apartment.pk)
+    else:
+        apartment_form = ApartmentForm(instance=instance)
+        room_formset = RoomFormSet(instance=instance)
+
+    return render(
+        request,
+        "apartments/apartment_form.html",
+        {"form": apartment_form, "room_formset": room_formset},
+    )
+
+
+@login_required
+def apartment_add_rooms(request, apartment_id):
+    apartment = get_object_or_404(Apartment, pk=apartment_id)
+    if apartment.owner_id != request.user.id:
+        raise PermissionDenied
+
+    if request.method == "POST":
+        room_formset = AdditionalRoomFormSet(request.POST, prefix="rooms")
+        if room_formset.is_valid():
+            room_data = [
+                form.cleaned_data
+                for form in room_formset
+                if form.cleaned_data
+            ]
+            with transaction.atomic():
+                for room in room_data:
+                    add_room(apartment, **room)
+            messages.success(request, "Rooms added to your apartment listing.")
+            return redirect("apartment_detail", apartment_id=apartment.pk)
+    else:
+        room_formset = AdditionalRoomFormSet(prefix="rooms")
+
+    return render(
+        request,
+        "apartments/apartment_add_rooms.html",
+        {"apartment": apartment, "room_formset": room_formset},
+    )
+
+
+@login_required
+@require_POST
+def apartment_delete(request, apartment_id):
+    apartment = get_object_or_404(Apartment, pk=apartment_id)
+    if apartment.owner_id != request.user.id:
+        raise PermissionDenied
+
+    apartment_name = apartment.name
+    apartment.delete()
+    messages.success(request, f"{apartment_name} and its rooms have been deleted.")
+    return redirect("apartment_list")
 
 
 def apartment_detail(request, apartment_id):
@@ -50,8 +133,29 @@ def apartment_detail(request, apartment_id):
             "lease_records": apartment.leaserecord_set.prefetch_related("apartmentcost_set"),
             "predictions": apartment.rentprediction_set.all(),
             "has_rating_preferences": has_rating_preferences,
+            "is_owner": (
+                request.user.is_authenticated
+                and apartment.owner_id == request.user.id
+            ),
         },
     )
+
+
+@login_required
+@require_POST
+def room_availability(request, room_id):
+    room = get_object_or_404(Room.objects.select_related("apartment"), pk=room_id)
+    if room.apartment.owner_id != request.user.id:
+        raise PermissionDenied
+
+    status = request.POST.get("status")
+    if status not in {"available", "occupied"}:
+        return HttpResponseBadRequest("Choose either available or occupied.")
+
+    room.is_available = status == "available"
+    room.save(update_fields=["is_available"])
+    messages.success(request, f"Room {room.unit_number} marked {status}.")
+    return redirect("apartment_detail", apartment_id=room.apartment_id)
 
 
 @login_required
@@ -121,6 +225,7 @@ def apartment_list_api(request):
                     "current_monthly_rent": str(room.current_monthly_rent),
                     "max_occupancy": room.max_occupancy,
                     "current_occupants": room.current_occupants,
+                    "is_available": room.is_available,
                     "price_history": [
                         {
                             "effective_date": price.effective_date.isoformat(),

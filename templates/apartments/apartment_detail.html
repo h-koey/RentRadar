@@ -1,34 +1,172 @@
-
 {% extends "base.html" %}
 
 {% block title %}{{ apartment.name }} | Illini Rent Radar{% endblock %}
 
 {% block content %}
+<a class="back-link" href="{% url 'apartment_list' %}"><span aria-hidden="true">←</span> All apartments</a>
+<section class="detail-hero">
+    <div class="detail-image">
+        <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85" alt="Apartment home exterior">
+    </div>
+    <div class="detail-heading">
+        <span class="eyebrow">Champaign-Urbana</span>
+        <h1>{{ apartment.name }}</h1>
+        <p class="address">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.7"/></svg>
+            {{ apartment.street_address }}, {{ apartment.city }} {{ apartment.zip_code }}
+        </p>
+        <div class="detail-badges">
+            <span class="rating">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.4l6.2-.9L12 2.8Z"/></svg>
+                {{ apartment.average_rating }} / 5
+            </span>
+            <span class="control-status">{{ apartment.rent_controlled|yesno:"Rent controlled,Not rent controlled" }}</span>
+        </div>
+        {% if is_owner %}
+            <div class="owner-listing-actions">
+                <a class="button button-primary" href="{% url 'apartment_add_rooms' apartment.id %}">Add rooms</a>
+                <form method="post" action="{% url 'apartment_delete' apartment.id %}" onsubmit="return confirm('Delete this apartment and all its rooms and history? This cannot be undone.');">
+                    {% csrf_token %}
+                    <button class="button button-danger" type="submit">Delete listing</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</section>
 
-<h2>{{ apartment.name }}</h2>
+<section class="rooms-section" id="rooms">
+    <div class="section-heading compact-heading">
+        <div>
+            <span class="eyebrow">Find the right fit</span>
+            <h2>Rooms &amp; availability</h2>
+        </div>
+        <span class="listing-count">{{ rooms|length }} {% if rooms|length == 1 %}room{% else %}rooms{% endif %}</span>
+    </div>
+    <div class="room-grid">
+        {% for room in rooms %}
+            <article class="room-card">
+                <div class="room-card-top">
+                    <span class="room-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M3 20h18M5 20v-9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9M5 15h14M8 9V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    {% if room.is_available %}
+                        <span class="availability">Available</span>
+                    {% else %}
+                        <span class="availability full">Occupied</span>
+                    {% endif %}
+                </div>
+                <h3>Room {{ room.unit_number }}</h3>
+                <p class="room-price">${{ room.current_monthly_rent }} <span>/ month</span></p>
+                <div class="room-specs">
+                    <span>{{ room.bedroom_count }} {% if room.bedroom_count == 1 %}bed{% else %}beds{% endif %}</span>
+                    <span>{{ room.bathroom_count }} {% if room.bathroom_count == 1 %}bath{% else %}baths{% endif %}</span>
+                    <span>{{ room.square_footage }} sq ft</span>
+                </div>
+                {% if is_owner %}
+                    <form class="room-status-form" method="post" action="{% url 'room_availability' room.id %}">
+                        {% csrf_token %}
+                        {% if room.is_available %}
+                            <input type="hidden" name="status" value="occupied">
+                            <button class="button button-secondary" type="submit">Mark occupied</button>
+                        {% else %}
+                            <input type="hidden" name="status" value="available">
+                            <button class="button button-secondary" type="submit">Mark available</button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+                <details class="history-details">
+                    <summary>Rent history <span aria-hidden="true">+</span></summary>
+                    <div class="history-list">
+                        {% for price in room.recent_price_history %}
+                            <p><time datetime="{{ price.effective_date|date:'Y-m-d' }}">{{ price.effective_date }}</time><strong>${{ price.monthly_rent }}</strong></p>
+                        {% empty %}
+                            <p>No rent history listed.</p>
+                        {% endfor %}
+                    </div>
+                </details>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true">⌂</span>
+                <h3>No rooms listed</h3>
+                <p>There are no rooms available for this apartment yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
 
-<h3>Apartment Information</h3>
-<p>Address: {{ apartment.street_address }}</p>
-<p>City: {{ apartment.city }}</p>
-<p>ZIP code: {{ apartment.zip_code }}</p>
-<p>Average rating: {{ apartment.average_rating }} / 5</p>
-<p>Rent controlled: {{ apartment.rent_controlled|yesno:"Yes,No" }}</p>
+<section class="detail-columns">
+    <section class="content-panel">
+        <div class="panel-heading">
+            <span class="panel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6m-4 0h4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div><h2>Rent predictions</h2><p>Estimated monthly costs by year</p></div>
+        </div>
+        <div class="data-list">
+            {% for prediction in predictions %}
+                <div class="data-row">
+                    <div><strong>{{ prediction.target_year }}</strong><span>Estimated rent</span></div>
+                    <strong>${{ prediction.estimated_monthly_rent }}<small>/mo</small></strong>
+                    <div><span>Utilities</span><strong>${{ prediction.estimated_monthly_utilities|default:"Not available" }}</strong></div>
+                </div>
+            {% empty %}
+                <p class="muted-copy">No rent predictions available.</p>
+            {% endfor %}
+        </div>
+    </section>
 
-<section id="ai-rating">
-    <h3>AI apartment fit</h3>
+    <section class="content-panel">
+        <div class="panel-heading">
+            <span class="panel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18m5-13.5c0-1.4-1.5-2.5-5-2.5s-5 1.1-5 2.5 1.5 2.5 5 2.5 5 1.1 5 2.5-1.5 2.5-5 2.5-5 1.1-5 2.5S8.5 20 12 20s5-1.1 5-2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <div><h2>Lease history</h2><p>Previous lease details and costs</p></div>
+        </div>
+        <div class="data-list">
+            {% for lease in lease_records %}
+                <details class="lease-record">
+                    <summary><span>Unit {{ lease.unit_number }} · {{ lease.lease_year }}</span><strong>${{ lease.monthly_rent }} / mo</strong></summary>
+                    <div class="lease-info">
+                        <p>{{ lease.bedrooms }} beds · {{ lease.bathrooms }} baths · {{ lease.lease_term_months }} month lease</p>
+                        {% for cost in lease.apartmentcost_set.all %}
+                            <p>{{ cost.name }}: ${{ cost.amount }} ({{ cost.frequency }})</p>
+                        {% empty %}
+                            <p>No additional costs listed.</p>
+                        {% endfor %}
+                    </div>
+                </details>
+            {% empty %}
+                <p class="muted-copy">No lease records available.</p>
+            {% endfor %}
+        </div>
+    </section>
+</section>
+
+<section class="ai-panel" id="ai-rating">
+    <div class="ai-intro">
+        <span class="panel-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Zm7 12 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </span>
+        <div>
+            <span class="eyebrow">Personalized for you</span>
+            <h2>Is this apartment a good fit?</h2>
+            <p>Get an AI-powered match based on your preferences.</p>
+        </div>
+    </div>
     {% if has_rating_preferences %}
-        <form id="ai-rating-form" method="post" action="{% url 'apartment_rating' apartment.id %}">
+        <form id="ai-rating-form" class="ai-form" method="post" action="{% url 'apartment_rating' apartment.id %}">
             {% csrf_token %}
-            <label for="ai-context">Anything else you'd like the rating to consider? (optional)</label>
-            <textarea id="ai-context" name="context" maxlength="500" rows="3"></textarea>
-            <button type="submit">Get AI rating</button>
+            <label for="ai-context">Anything else you'd like us to consider? <span>Optional</span></label>
+            <textarea id="ai-context" name="context" maxlength="500" rows="3" placeholder="For example, proximity to campus or a quiet neighborhood"></textarea>
+            <button type="submit" class="button button-primary">Get my fit rating <span aria-hidden="true">→</span></button>
         </form>
-        <div id="ai-rating-result" aria-live="polite"></div>
+        <div id="ai-rating-result" class="ai-result" aria-live="polite"></div>
         <script>
             document.getElementById("ai-rating-form").addEventListener("submit", async (event) => {
                 event.preventDefault();
                 const result = document.getElementById("ai-rating-result");
-                result.textContent = "Generating rating...";
+                result.textContent = "Generating your rating...";
                 try {
                     const response = await fetch(event.currentTarget.action, {
                         method: "POST",
@@ -39,8 +177,8 @@
                     if (!response.ok) {
                         throw new Error(data.error || "Unable to generate a rating.");
                     }
-                    const heading = document.createElement("h4");
-                    heading.textContent = `Fit rating: ${data.rating}/5`;
+                    const heading = document.createElement("h3");
+                    heading.textContent = `Your fit rating: ${data.rating}/5`;
                     const summary = document.createElement("p");
                     summary.textContent = data.summary;
                     result.replaceChildren(heading, summary);
@@ -55,98 +193,15 @@
             });
         </script>
     {% else %}
-        {% if request.user.is_authenticated %}
-            <p>Set your budget and rent-control preference to get a personalized rating.</p>
-            <form action="{% url 'profile' %}" method="get">
-                <button type="submit">Set apartment preferences</button>
-            </form>
-        {% else %}
-            <p>Log in and set your apartment preferences to get a personalized rating.</p>
-            <form action="{% url 'login' %}" method="get">
-                <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                <button type="submit">Log in to set preferences</button>
-            </form>
-        {% endif %}
+        <div class="ai-setup">
+            {% if request.user.is_authenticated %}
+                <p>Set your budget and rent-control preference to get a personalized rating.</p>
+                <a class="button button-secondary" href="{% url 'profile' %}">Set my preferences <span aria-hidden="true">→</span></a>
+            {% else %}
+                <p>Log in and set your apartment preferences to get a personalized rating.</p>
+                <a class="button button-secondary" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Log in to continue <span aria-hidden="true">→</span></a>
+            {% endif %}
+        </div>
     {% endif %}
 </section>
-
-<hr>
-
-<h3>Rooms</h3>
-{% for room in rooms %}
-    <div>
-        <h4>Room {{ room.unit_number }}</h4>
-        <p>Bedrooms: {{ room.bedroom_count }}</p>
-        <p>Bathrooms: {{ room.bathroom_count }}</p>
-        <p>Square footage: {{ room.square_footage }}</p>
-        <p>Monthly rent: ${{ room.current_monthly_rent }}</p>
-        <p>Occupants: {{ room.current_occupants }} / {{ room.max_occupancy }}</p>
-        <h5>Rent history (past year)</h5>
-        {% for price in room.recent_price_history %}
-            <p>{{ price.effective_date }}: ${{ price.monthly_rent }}</p>
-        {% empty %}
-            <p>No rent history listed.</p>
-        {% endfor %}
-    </div>
-{% empty %}
-    <p>No rooms listed.</p>
-{% endfor %}
-
-<hr>
-
-<h3>Lease History</h3>
-
-{% for lease in lease_records %}
-    <div>
-        <h4>Unit {{ lease.unit_number }}</h4>
-        <p>Lease Year: {{ lease.lease_year }}</p>
-        <p>Bedrooms: {{ lease.bedrooms }}</p>
-        <p>Bathrooms: {{ lease.bathrooms }}</p>
-        <p>Monthly Rent: ${{ lease.monthly_rent }}</p>
-        <p>Lease Term: {{ lease.lease_term_months }} months</p>
-
-        <h4>Additional Costs</h4>
-
-        {% for cost in lease.apartmentcost_set.all %}
-            <p>
-                {{ cost.name }}: ${{ cost.amount }}
-                ({{ cost.frequency }})
-            </p>
-        {% empty %}
-            <p>No additional costs listed.</p>
-        {% endfor %}
-    </div>
-
-    <hr>
-
-{% empty %}
-    <p>No lease records available.</p>
-{% endfor %}
-
-<h3>Rent Predictions</h3>
-
-{% for prediction in predictions %}
-    <p>Year: {{ prediction.target_year }}</p>
-    <p>Estimated Monthly Rent: ${{ prediction.estimated_monthly_rent }}</p>
-    <p>Estimated Monthly Utilities: ${{ prediction.estimated_monthly_utilities|default:"Not available" }}</p>
-    <hr>
-{% empty %}
-    <p>No rent predictions available.</p>
-{% endfor %}
-
-{% if user.is_authenticated %}
-    <section>
-        <h3>AI apartment fit</h3>
-        {% if has_rating_preferences %}
-            <form method="post" action="{% url 'apartment_rating' apartment.id %}">
-                {% csrf_token %}
-                <label for="ai-context">Additional context (optional)</label>
-                <textarea id="ai-context" name="context" maxlength="500"></textarea>
-                <button type="submit">Get AI rating</button>
-            </form>
-        {% else %}
-            <p><a href="{% url 'profile' %}">Add your budget and rent-control preference</a> to request a rating.</p>
-        {% endif %}
-    </section>
-{% endif %}
 {% endblock %}

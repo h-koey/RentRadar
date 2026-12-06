@@ -14,6 +14,7 @@ def add_apartment(
     first_room,
     average_rating=0,
     rent_controlled=False,
+    owner=None,
 ):
     apartment = Apartment(
         name=name,
@@ -22,6 +23,7 @@ def add_apartment(
         zip_code=zip_code,
         average_rating=average_rating,
         rent_controlled=rent_controlled,
+        owner=owner,
     )
     apartment.full_clean()
     apartment.save()

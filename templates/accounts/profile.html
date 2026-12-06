@@ -1,29 +1,58 @@
-<style>
-    .pref {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-    }
-
-    .pref form {
-        width: 100%;
-        max-width: 400px;
-    }
-</style>
-
 {% extends "base.html" %}
-{% block title %}My Profile | Illini Rent Radar{% endblock %}
+
+{% block title %}My profile | Illini Rent Radar{% endblock %}
 
 {% block content %}
-<h2 style="text-align: center;">My Profile</h2>
-
-  <div class="pref">
-    <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save preferences</button>
-</form>
+<section class="section-heading">
+    <div>
+        <span class="eyebrow">Make it personal</span>
+        <h1>My profile</h1>
+        <p>Set your preferences to get apartment recommendations that fit.</p>
     </div>
+</section>
+<section class="profile-layout">
+    <div class="profile-aside">
+        <span class="profile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <h2>Apartment preferences</h2>
+        <p>Your budget and room preferences help us find a better match for your next home.</p>
+        <a href="{% url 'favorite_list' %}" class="text-link">View your favorites <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="form-panel profile-form-panel">
+        <form method="post" class="styled-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            {{ form.as_p }}
+            <button type="submit" class="button button-primary form-submit">Save preferences</button>
+        </form>
+    </div>
+</section>
+
+<section class="owned-listings">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">Your properties</span>
+            <h2>Owned apartments</h2>
+            <p>Manage your apartment listings and rooms.</p>
+        </div>
+        <a class="button button-primary" href="{% url 'apartment_create' %}">Add an apartment</a>
+    </div>
+    <div class="owned-listing-list">
+        {% for apartment in owned_apartments %}
+            <article class="owned-listing">
+                <div>
+                    <h3><a href="{% url 'apartment_detail' apartment.id %}">{{ apartment.name }}</a></h3>
+                    <p>{{ apartment.street_address }}, {{ apartment.city }} · {{ apartment.rooms.count }} {% if apartment.rooms.count == 1 %}room{% else %}rooms{% endif %}</p>
+                </div>
+                <a class="button button-secondary" href="{% url 'apartment_detail' apartment.id %}">Manage listing</a>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <h3>No owned apartments yet</h3>
+                <p>Listings you create will appear here.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}

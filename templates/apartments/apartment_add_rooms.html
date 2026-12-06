@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Add rooms to {{ apartment.name }} | Illini Rent Radar{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'apartment_detail' apartment.id %}"><span aria-hidden="true">←</span> Back to {{ apartment.name }}</a>
+<section class="section-heading">
+    <div>
+        <span class="eyebrow">Manage your listing</span>
+        <h1>Add rooms</h1>
+        <p>Add one or more rooms to {{ apartment.name }}.</p>
+    </div>
+</section>
+
+<form method="post" class="listing-form styled-form">
+    {% csrf_token %}
+    {{ room_formset.management_form }}
+    {% if room_formset.non_form_errors %}<div class="form-errors" role="alert">{{ room_formset.non_form_errors }}</div>{% endif %}
+    <div id="room-forms">
+        {% for room_form in room_formset %}
+            <div class="room-form">
+                {% if room_form.non_field_errors %}<div class="form-errors" role="alert">{{ room_form.non_field_errors }}</div>{% endif %}
+                {{ room_form.as_p }}
+            </div>
+        {% endfor %}
+    </div>
+    <template id="empty-room-form">
+        <div class="room-form">{{ room_formset.empty_form.as_p }}</div>
+    </template>
+    <div class="listing-form-actions">
+        <button type="button" class="button button-secondary" id="add-room-form">Add another room</button>
+        <button type="submit" class="button button-primary">Save rooms</button>
+    </div>
+</form>
+<script>
+    const roomForms = document.getElementById("room-forms");
+    const totalRoomForms = document.getElementById("id_rooms-TOTAL_FORMS");
+    document.getElementById("add-room-form").addEventListener("click", () => {
+        const newForm = document.createElement("div");
+        newForm.innerHTML = document.getElementById("empty-room-form").innerHTML
+            .replace(/__prefix__/g, totalRoomForms.value);
+        roomForms.append(newForm.firstElementChild);
+        totalRoomForms.value = Number(totalRoomForms.value) + 1;
+    });
+</script>
+{% endblock %}

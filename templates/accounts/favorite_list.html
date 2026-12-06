@@ -3,10 +3,39 @@
 {% block title %}Favorites | Illini Rent Radar{% endblock %}
 
 {% block content %}
-<h2 style="text-align:center;">Favorite apartments</h2>
-{% for favorite in favorites %}
-    <p><a href="{% url 'apartment_detail' favorite.apartment.id %}">{{ favorite.apartment.name }}</a></p>
-{% empty %}
-    <p style="text-align:center;">You have no favorite apartments yet.</p>
-{% endfor %}
+<section class="section-heading">
+    <div>
+        <span class="eyebrow">Saved for later</span>
+        <h1>Favorite apartments</h1>
+        <p>Your shortlist of places to explore.</p>
+    </div>
+</section>
+<section class="apartment-grid" aria-label="Favorite apartments">
+    {% for favorite in favorites %}
+        <a class="apartment-card" href="{% url 'apartment_detail' favorite.apartment.id %}">
+            <div class="card-image">
+                <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=960&q=85" alt="Apartment home exterior" loading="lazy">
+                <span class="image-label">Champaign-Urbana</span>
+            </div>
+            <div class="card-content">
+                <div class="card-title-row">
+                    <h2>{{ favorite.apartment.name }}</h2>
+                    <span class="rating">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.4l6.2-.9L12 2.8Z"/></svg>
+                        {{ favorite.apartment.average_rating }} <span>/ 5</span>
+                    </span>
+                </div>
+                <p class="address">{{ favorite.apartment.street_address }}, {{ favorite.apartment.city }}</p>
+                <span class="card-link">View rooms and details <span aria-hidden="true">→</span></span>
+            </div>
+        </a>
+    {% empty %}
+        <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">♡</span>
+            <h2>No favorites yet</h2>
+            <p>Explore apartment listings and keep your favorite places close.</p>
+            <a class="button button-primary" href="{% url 'apartment_list' %}">Browse apartments <span aria-hidden="true">→</span></a>
+        </div>
+    {% endfor %}
+</section>
 {% endblock %}

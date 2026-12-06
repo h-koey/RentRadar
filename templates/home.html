@@ -1,49 +1,48 @@
-<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
-
-<style>
-.button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.25rem;
-    background: #13294B;
-    color: #FF5F05;
-    border-radius: 6px;
-    font-weight: 600;
-
-    text-decoration:none;
-}
-
-.button__icon {
-    display: flex;
-    font-size: 1.2rem;
-}
-.ultimate  {
-    text-align:center;
-}
-</style>
-
-
-
 {% extends "base.html" %}
 
-
-{% block title %}Illini Rent Radar{% endblock %}
-
-
+{% block title %}Find your next home | Illini Rent Radar{% endblock %}
 
 {% block content %}
-<h2 style="text-align:center; padding-top:15px;">Find housing that fits your budget</h2>
-<p style="text-align:center;">Compare apartment details, room prices, and rent history around Champaign-Urbana.</p>
-
-    <div class="ultimate">
-    <a href="{% url 'apartment_list' %}" class="button">
-    <span class="button__text">Browse Apartments</span>
-    <span class="button__icon">
-        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
-    </span>
-</a>
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Your Champaign-Urbana apartment guide</span>
+        <h1>Find a place that <span>feels like home.</span></h1>
+        <p>Compare apartments, explore available rooms, and make your next move with confidence.</p>
+        <a href="{% url 'apartment_list' %}" class="button button-primary">
+            Explore apartments
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="hero-note">
+            <span class="note-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            </span>
+            <span><strong>All the details, in one place</strong><br>Room prices, ratings, and rent history</span>
+        </div>
     </div>
+    <div class="hero-image" role="img" aria-label="Bright, modern apartment building"></div>
+</section>
 
+<section class="home-benefits" aria-label="Explore with confidence">
+    <article>
+        <span class="benefit-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 19.5V6.8A1.8 1.8 0 0 1 5.8 5h12.4A1.8 1.8 0 0 1 20 6.8v12.7M4 10h16M8 5v4m8-4v4M8 14h3m-3 3h3m3-3h2m-2 3h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <h2>Compare apartments</h2>
+        <p>See ratings, locations, and the details that matter before you visit.</p>
+    </article>
+    <article>
+        <span class="benefit-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 20h18M5 20V8l7-4 7 4v12M9 20v-6h6v6M8 9h.01M12 9h.01M16 9h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <h2>Explore every room</h2>
+        <p>Find unit layouts, current rent, and availability at a glance.</p>
+    </article>
+    <article>
+        <span class="benefit-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6m-4 0h4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <h2>Know the rent</h2>
+        <p>Review rent history and predictions to plan your budget.</p>
+    </article>
+</section>
 {% endblock %}

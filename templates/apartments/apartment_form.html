@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Add an apartment | Illini Rent Radar{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'apartment_list' %}"><span aria-hidden="true">←</span> All apartments</a>
+<section class="section-heading">
+    <div>
+        <span class="eyebrow">Share a place</span>
+        <h1>Add an apartment</h1>
+        <p>Create a listing and add at least one room for renters to browse.</p>
+    </div>
+</section>
+
+<form method="post" class="listing-form styled-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <section class="listing-form-section">
+        <h2>Apartment details</h2>
+        {{ form.as_p }}
+    </section>
+
+    <section class="listing-form-section">
+        <h2>Rooms</h2>
+        {{ room_formset.management_form }}
+        {% if room_formset.non_form_errors %}<div class="form-errors" role="alert">{{ room_formset.non_form_errors }}</div>{% endif %}
+        <div id="room-forms">
+        {% for room_form in room_formset %}
+            <div class="room-form">
+                {% if room_form.non_field_errors %}<div class="form-errors" role="alert">{{ room_form.non_field_errors }}</div>{% endif %}
+                {{ room_form.as_p }}
+            </div>
+        {% endfor %}
+        </div>
+        <template id="empty-room-form">
+            <div class="room-form">{{ room_formset.empty_form.as_p }}</div>
+        </template>
+        <button type="button" class="button button-secondary" id="add-room-form">Add another room</button>
+    </section>
+    <button type="submit" class="button button-primary">Create apartment listing</button>
+</form>
+<script>
+    const roomForms = document.getElementById("room-forms");
+    const totalRoomForms = document.getElementById("id_rooms-TOTAL_FORMS");
+    document.getElementById("add-room-form").addEventListener("click", () => {
+        const newForm = document.createElement("div");
+        newForm.innerHTML = document.getElementById("empty-room-form").innerHTML
+            .replace(/__prefix__/g, totalRoomForms.value);
+        roomForms.append(newForm.firstElementChild);
+        totalRoomForms.value = Number(totalRoomForms.value) + 1;
+    });
+</script>
+{% endblock %}

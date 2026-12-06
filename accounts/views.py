@@ -5,6 +5,7 @@ from django.views.decorators.http import require_http_methods
 
 from .forms import RegistrationForm, UserPreferencesForm
 from .models import Favorite, UserPreferences
+from apartments.models import Apartment
 
 
 @require_http_methods(["GET", "POST"])
@@ -37,6 +38,7 @@ def profile(request):
     context = {
         "preference": preference,
         "form": form,
+        "owned_apartments": Apartment.objects.filter(owner=request.user).prefetch_related("rooms"),
     }
 
     return render(request, "accounts/profile.html", context)

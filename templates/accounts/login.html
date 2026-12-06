@@ -1,26 +1,35 @@
 {% extends "base.html" %}
 {% load socialaccount %}
 
-{% block title %}Log In | Illini Rent Radar{% endblock %}
+{% block title %}Log in | Illini Rent Radar{% endblock %}
 
 {% block content %}
-<h2>Log In</h2>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Log in</button>
-
-    <div class="d-grid">
-    <a href="{% provider_login_url 'google' %}"
-       class="google-btn text-decoration-none text-center">
-       <img src="https://developers.google.com/identity/images/g-logo.png"
-            alt="Google Logo"
-            class="google-icon">
-       Sign in with Google
-    </a>
-  </div>
-
-
-</form>
-<p>New to Illini Rent Radar? <a href="{% url 'register' %}">Create an account</a>.</p>
+<section class="auth-layout">
+    <div class="auth-art">
+        <span class="auth-art-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5v-9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 21v-7h6v7" stroke="currentColor" stroke-width="1.7"/></svg>
+        </span>
+        <span class="eyebrow">Welcome back</span>
+        <h1>Your next home is just around the corner.</h1>
+        <p>Sign in to revisit your favorites and find your perfect fit.</p>
+        <div class="auth-art-image" role="img" aria-label="Comfortable modern apartment interior"></div>
+    </div>
+    <div class="form-panel">
+        <span class="eyebrow">Your account</span>
+        <h2>Log in</h2>
+        <p class="form-intro">Welcome back to Illini Rent Radar.</p>
+        <form method="post" class="styled-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            {{ form.as_p }}
+            <button type="submit" class="button button-primary form-submit">Log in</button>
+            <div class="form-divider"><span>or</span></div>
+            <a href="{% provider_login_url 'google' %}" class="google-btn">
+                <img src="https://developers.google.com/identity/images/g-logo.png" alt="" class="google-icon">
+                Sign in with Google
+            </a>
+        </form>
+        <p class="form-footnote">New to Illini Rent Radar? <a href="{% url 'register' %}">Create an account</a></p>
+    </div>
+</section>
 {% endblock %}
