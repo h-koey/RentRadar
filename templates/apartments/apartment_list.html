@@ -19,33 +19,49 @@
 
 <section class="apartment-grid" aria-label="Apartment listings">
     {% for apartment in apartments %}
-        <a class="apartment-card" href="{% url 'apartment_detail' apartment.id %}">
-            <div class="card-image">
-                <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=960&q=85" alt="Apartment home exterior" loading="lazy">
-                <span class="image-label">Champaign-Urbana</span>
-            </div>
-            <div class="card-content">
-                <div class="card-title-row">
-                    <h2>{{ apartment.name }}</h2>
-                    <span class="rating">
-                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.4l6.2-.9L12 2.8Z"/></svg>
-                        {{ apartment.average_rating|default:"New" }}{% if apartment.average_rating %}<span>/ 5</span>{% endif %}
-                    </span>
+        <article class="apartment-card">
+            <a class="apartment-card-link" href="{% url 'apartment_detail' apartment.id %}">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=960&q=85" alt="Apartment home exterior" loading="lazy">
+                    <span class="image-label">Champaign-Urbana</span>
                 </div>
-                <p class="address">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.7"/></svg>
-                    {{ apartment.street_address }}, {{ apartment.city }}
-                </p>
-                <div class="card-meta">
-                    <span>
-                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3 20h18M5 20V7h14v13M8 10h2m4 0h2m-8 4h2m4 0h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        {{ apartment.rooms.count }} {% if apartment.rooms.count == 1 %}room{% else %}rooms{% endif %}
-                    </span>
-                    <span class="control-status">{{ apartment.rent_controlled|yesno:"Rent controlled,Not rent controlled" }}</span>
+                <div class="card-content">
+                    <div class="card-title-row">
+                        <h2>{{ apartment.name }}</h2>
+                        <span class="rating">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.4l6.2-.9L12 2.8Z"/></svg>
+                            {{ apartment.average_rating|default:"New" }}{% if apartment.average_rating %}<span>/ 5</span>{% endif %}
+                        </span>
+                    </div>
+                    <p class="address">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.7"/></svg>
+                        {{ apartment.street_address }}, {{ apartment.city }}
+                    </p>
+                    <div class="card-meta">
+                        <span>
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3 20h18M5 20V7h14v13M8 10h2m4 0h2m-8 4h2m4 0h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            {{ apartment.rooms.count }} {% if apartment.rooms.count == 1 %}room{% else %}rooms{% endif %}
+                        </span>
+                        <span class="control-status">{{ apartment.rent_controlled|yesno:"Rent controlled,Not rent controlled" }}</span>
+                    </div>
+                    <span class="card-link">View rooms and details <span aria-hidden="true">→</span></span>
                 </div>
-                <span class="card-link">View rooms and details <span aria-hidden="true">→</span></span>
-            </div>
-        </a>
+            </a>
+            {% if request.user.is_authenticated %}
+                <form class="favorite-form" method="post" action="{% url 'toggle_favorite' apartment.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="favorite-button{% if apartment.id in favorite_apartment_ids %} is-favorite{% endif %}" type="submit" aria-label="{% if apartment.id in favorite_apartment_ids %}Remove {{ apartment.name }} from favorites{% else %}Add {{ apartment.name }} to favorites{% endif %}">
+                        <span aria-hidden="true">{% if apartment.id in favorite_apartment_ids %}♥{% else %}♡{% endif %}</span>
+                        {% if apartment.id in favorite_apartment_ids %}Saved{% else %}Favorite{% endif %}
+                    </button>
+                </form>
+            {% else %}
+                <a class="favorite-button favorite-login-link" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" aria-label="Log in to favorite {{ apartment.name }}">
+                    <span aria-hidden="true">♡</span> Favorite
+                </a>
+            {% endif %}
+        </article>
     {% empty %}
         <div class="empty-state">
             <span class="empty-icon" aria-hidden="true">⌂</span>

@@ -1,7 +1,8 @@
-from django.shortcuts import redirect, render
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login
-from django.views.decorators.http import require_http_methods
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .forms import RegistrationForm, UserPreferencesForm
 from .models import Favorite, UserPreferences
@@ -48,3 +49,26 @@ def profile(request):
 def favorite_list(request):
     favorites = Favorite.objects.filter(user=request.user).select_related("apartment")
     return render(request, "accounts/favorite_list.html", {"favorites": favorites})
+
+
+@login_required
+@require_POST
+def toggle_favorite(request, apartment_id):
+    apartment = get_object_or_404(Apartment, pk=apartment_id)
+    favorite, created = Favorite.objects.get_or_create(
+        user=request.user,
+        apartment=apartment,
+    )
+    if not created:
+        favorite.delete()
+
+    next_url = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        next_url = ""
+    if next_url:
+        return redirect(next_url)
+    return redirect("apartment_detail", apartment_id=apartment.pk)

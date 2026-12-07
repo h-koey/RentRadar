@@ -27,6 +27,11 @@ urlpatterns = [
     path("accounts/register/", account_views.register, name="register"),
     path("profile/", account_views.profile, name="profile"),
     path("favorites/", account_views.favorite_list, name="favorite_list"),
+    path(
+        "apartments/<int:apartment_id>/favorite/",
+        account_views.toggle_favorite,
+        name="toggle_favorite",
+    ),
 
 
     path('accounts/', include('allauth.urls')),

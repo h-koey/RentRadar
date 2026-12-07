@@ -171,8 +171,18 @@ h3 { margin-bottom: 8px; font-size: 18px; }
 .listing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .listing-count { display: inline-flex; align-items: center; min-height: 32px; padding: 5px 12px; border: 1px solid #dce8f6; border-radius: 999px; background: var(--surface); color: #60738b; font-size: 11px; font-weight: 650; white-space: nowrap; }
 .apartment-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.apartment-card { overflow: hidden; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); color: inherit; box-shadow: 0 4px 14px rgba(32, 61, 99, .035); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.apartment-card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); color: inherit; box-shadow: 0 4px 14px rgba(32, 61, 99, .035); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.apartment-card-link { display: block; color: inherit; }
+.apartment-card-link:hover { color: inherit; }
 .apartment-card:hover { transform: translateY(-4px); border-color: #c8dbf3; color: inherit; box-shadow: var(--shadow); }
+.favorite-form { position: absolute; z-index: 1; top: 12px; right: 12px; margin: 0; }
+.favorite-login-link { position: absolute; z-index: 1; top: 12px; right: 12px; }
+.favorite-button { -webkit-appearance: none; appearance: none; display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 7px; padding: 8px 13px; border: 1px solid #e7b4b8; border-radius: 999px; background: var(--surface); color: #a52c35; box-shadow: 0 3px 10px rgba(32, 48, 71, .14); font: inherit; font-size: 12px; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.favorite-button span { font-size: 17px; line-height: 1; }
+.favorite-button:hover, .favorite-button.is-favorite { border-color: var(--button-red); background: var(--button-red); color: #fff; }
+.favorite-button:hover { background: var(--button-red-hover); border-color: var(--button-red-hover); box-shadow: 0 5px 13px rgba(134, 27, 41, .24); transform: translateY(-1px); }
+.favorite-button:focus-visible { outline: 3px solid rgba(220, 38, 38, .3); outline-offset: 3px; }
+.detail-favorite-form { display: inline-flex; margin-top: 16px; }
 .card-image { position: relative; height: 190px; overflow: hidden; background: #d9e8f7; }
 .card-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
 .apartment-card:hover .card-image img { transform: scale(1.04); }
@@ -461,6 +471,9 @@ h3 { margin-bottom: 8px; font-size: 18px; }
 :root[data-theme="dark"] .button-secondary:hover { background: #253b58; color: #c5dcff; }
 :root[data-theme="dark"] .button-danger { border-color: var(--button-red); background: var(--button-red); color: #fff; }
 :root[data-theme="dark"] .button-danger:hover { border-color: var(--button-red-hover); background: var(--button-red-hover); color: #fff; }
+:root[data-theme="dark"] .favorite-button { border-color: #9c4650; background: #302333; color: #ffc2c7; }
+:root[data-theme="dark"] .favorite-button:hover,
+:root[data-theme="dark"] .favorite-button.is-favorite { border-color: var(--button-red); background: var(--button-red); color: #fff; }
 :root[data-theme="dark"] .messages { border-color: #315b47; background: #173527; color: #b5e3c5; }
 :root[data-theme="dark"] .eyebrow-dot { box-shadow: 0 0 0 4px #1d3554; }
 

@@ -12,7 +12,8 @@
 </section>
 <section class="apartment-grid" aria-label="Favorite apartments">
     {% for favorite in favorites %}
-        <a class="apartment-card" href="{% url 'apartment_detail' favorite.apartment.id %}">
+        <article class="apartment-card">
+            <a class="apartment-card-link" href="{% url 'apartment_detail' favorite.apartment.id %}">
             <div class="card-image">
                 <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=960&q=85" alt="Apartment home exterior" loading="lazy">
                 <span class="image-label">Champaign-Urbana</span>
@@ -28,7 +29,15 @@
                 <p class="address">{{ favorite.apartment.street_address }}, {{ favorite.apartment.city }}</p>
                 <span class="card-link">View rooms and details <span aria-hidden="true">→</span></span>
             </div>
-        </a>
+            </a>
+            <form class="favorite-form" method="post" action="{% url 'toggle_favorite' favorite.apartment.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="favorite-button is-favorite" type="submit" aria-label="Remove {{ favorite.apartment.name }} from favorites">
+                    <span aria-hidden="true">♥</span> Saved
+                </button>
+            </form>
+        </article>
     {% empty %}
         <div class="empty-state">
             <span class="empty-icon" aria-hidden="true">♡</span>

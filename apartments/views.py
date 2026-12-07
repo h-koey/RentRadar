@@ -10,7 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from accounts.models import UserPreferences
+from accounts.models import Favorite, UserPreferences
 from .ai_ratings import RatingServiceError, rate_apartment_fit
 from .forms import AdditionalRoomFormSet, ApartmentForm, RoomFormSet
 from .models import Apartment, Room, RoomPriceHistory
@@ -23,7 +23,23 @@ def home(request):
 
 def apartment_list(request):
     apartments = Apartment.objects.prefetch_related("rooms").all()
-    return render(request, "apartments/apartment_list.html", {"apartments": apartments})
+    favorite_apartment_ids = (
+        set(
+            Favorite.objects.filter(user=request.user).values_list(
+                "apartment_id", flat=True
+            )
+        )
+        if request.user.is_authenticated
+        else set()
+    )
+    return render(
+        request,
+        "apartments/apartment_list.html",
+        {
+            "apartments": apartments,
+            "favorite_apartment_ids": favorite_apartment_ids,
+        },
+    )
 
 
 @login_required
@@ -136,6 +152,13 @@ def apartment_detail(request, apartment_id):
             "is_owner": (
                 request.user.is_authenticated
                 and apartment.owner_id == request.user.id
+            ),
+            "is_favorite": (
+                request.user.is_authenticated
+                and Favorite.objects.filter(
+                    user=request.user,
+                    apartment=apartment,
+                ).exists()
             ),
         },
     )
